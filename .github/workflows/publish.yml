@@ -206,11 +206,10 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.package.outputs.name }}
+          archive: false
           path: ${{ steps.package.outputs.name }}.zip
           if-no-files-found: error
           retention-days: 90
-          compression-level: 0
 
       - name: Publish
         if: github.event_name == 'release'
