@@ -12,19 +12,25 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Download latest SQLite amalgamation
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          mkdir sqlite
-          REL_PATH=$(curl --fail -s https://www.sqlite.org/download.html | grep -oE '[0-9]{4}/sqlite-amalgamation-[0-9]+\.zip' | head -n1 || true)
-          if [ -z "$REL_PATH" ]; then
-            echo "Failed to locate SQLite amalgamation URL"
-            exit 1
-          fi
-          curl --fail -L "https://www.sqlite.org/$REL_PATH" -o sqlite.zip
-          unzip -q sqlite.zip
-          sqlite_dir=$(find . -maxdepth 1 -type d -name "sqlite-amalgamation-*")
-          mv "$sqlite_dir"/* sqlite/
+          $ErrorActionPreference = 'Stop'
+          $downloadPage = Invoke-WebRequest -UseBasicParsing -Uri 'https://www.sqlite.org/download.html'
+          $archiveMatch = [regex]::Match($downloadPage.Content, '[0-9]{4}/sqlite-amalgamation-[0-9]+\.zip')
+          if (-not $archiveMatch.Success) {
+            throw 'Failed to locate SQLite amalgamation URL'
+          }
+          Invoke-WebRequest -UseBasicParsing -Uri "https://www.sqlite.org/$($archiveMatch.Value)" -OutFile sqlite.zip
+          Expand-Archive -LiteralPath sqlite.zip -DestinationPath sqlite-download
+          $amalgamationDirectories = @(Get-ChildItem -LiteralPath sqlite-download -Directory -Filter 'sqlite-amalgamation-*')
+          if ($amalgamationDirectories.Count -ne 1) {
+            throw 'Expected exactly one SQLite amalgamation directory'
+          }
+          New-Item -ItemType Directory -Path sqlite | Out-Null
+          Get-ChildItem -LiteralPath $amalgamationDirectories[0].FullName -File | Copy-Item -Destination sqlite
+          if (-not (Test-Path -LiteralPath sqlite/sqlite3.c) -or -not (Test-Path -LiteralPath sqlite/sqlite3.h)) {
+            throw 'SQLite amalgamation is missing sqlite3.c or sqlite3.h'
+          }
 
       - name: Upload SQLite artifact
         uses: actions/upload-artifact@v7
