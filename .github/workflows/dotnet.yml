@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: [ master ]
 
+env:
+  DOTNET_CLI_USE_MSBUILD_SERVER: 'false'
+
 jobs:
   build:
 

@@ -6,6 +6,9 @@ on:
   release:
     types: [published]
 
+env:
+  DOTNET_CLI_USE_MSBUILD_SERVER: 'false'
+
 jobs:
   sqlite:
     name: Download SQLite
@@ -189,7 +192,7 @@ jobs:
           #Sign with self-signed certificate
           pfxCertFilePath=${release_name}/JLCertificate.pfx
           echo "${BASE64_PFX}" | base64 --decode > "${pfxCertFilePath}"
-          pwsh -c '$password = ConvertTo-SecureString -String '"${PFX_PASSWORD}"' -Force -AsPlainText;''$pfx = Get-PfxCertificate -FilePath '"$pfxCertFilePath"' -Password $password -NoPromptForPassword;''Set-AuthenticodeSignature -FilePath '"$release_name"'/JL.exe -Certificate $pfx -HashAlgorithm SHA256 | Format-List SignerCertificate, Status, StatusMessage, Path | Out-String -Width 4096;'
+          JL_PACKAGE_DIRECTORY="$release_name" pwsh -NoProfile -NonInteractive -Command '$password = ConvertTo-SecureString -String $env:PFX_PASSWORD -Force -AsPlainText; $pfxPath = Join-Path $env:JL_PACKAGE_DIRECTORY "JLCertificate.pfx"; $pfx = Get-PfxCertificate -FilePath $pfxPath -Password $password -NoPromptForPassword; Set-AuthenticodeSignature -LiteralPath (Join-Path $env:JL_PACKAGE_DIRECTORY "JL.exe") -Certificate $pfx -HashAlgorithm SHA256 | Format-List SignerCertificate, Status, StatusMessage, Path | Out-String -Width 4096;'
           rm "${pfxCertFilePath}"
           
           # Pack files
