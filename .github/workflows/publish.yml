@@ -169,15 +169,9 @@ jobs:
           # Replace bundled SQLite with custom build
           cp sqlite-build/e_sqlite3.dll "${release_name}/e_sqlite3.dll"
 
-          # Mark JL as LARGEADDRESSAWARE
-          if [ "${{ matrix.target }}" = "win-x86" ]
-          then
-          vswhere_path="C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
-          vc_tools_path=$("$vswhere_path" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find "VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt")
-          read -r vc_tools_version < "$vc_tools_path"
-          vc_tools_version="${vc_tools_version//$'\r'/}"
-          editbin_path=$("$vswhere_path" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find "VC/Tools/MSVC/${vc_tools_version}/bin/Hostx64/x64/editbin.exe")
-          "${editbin_path}" //NOLOGO //LARGEADDRESSAWARE ${release_name}/JL.exe
+          # Setup MSVC already puts editbin on PATH.
+          if [ "${{ matrix.target }}" = "win-x86" ]; then
+            editbin /NOLOGO /LARGEADDRESSAWARE "${release_name}/JL.exe"
           fi
           
           #Sign with self-signed certificate
@@ -208,3 +202,29 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: "JL*.zip"
+
+  cleanup:
+    name: Remove intermediate SQLite artifact
+    needs: [sqlite, release]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete SQLite source artifact
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              ...context.repo,
+              run_id: context.runId,
+              per_page: 100
+            });
+            for (const artifact of artifacts) {
+              if (artifact.name === 'sqlite-amalgamation') {
+                await github.rest.actions.deleteArtifact({
+                  ...context.repo,
+                  artifact_id: artifact.id
+                });
+              }
+            }
