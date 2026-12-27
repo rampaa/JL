@@ -26,7 +26,7 @@ jobs:
         cache-dependency-path: "**/packages.lock.json"
 
     - name: Restore and validate lock files
-      run: dotnet restore --use-lock-file --force-evaluate --locked-mode -p:Platform=${{ matrix.platform }}
+      run: dotnet restore --use-lock-file --locked-mode -p:Platform=${{ matrix.platform }}
 
     - name: Build
       run: dotnet build --no-restore -p:Platform=${{ matrix.platform }}
