@@ -59,9 +59,11 @@ public static class AudioUtils
             if (response.IsSuccessStatusCode)
             {
                 string? mediaType = response.Content.Headers.ContentType?.MediaType;
+#pragma warning disable CA1307 // Char overloads use ordinal comparison.
                 string audioFormat = mediaType is not null
                     ? mediaType[(mediaType.LastIndexOf('/') + 1)..]
                     : "mp3";
+#pragma warning restore CA1307
 
                 if (s_mediaTypeToExtensionDict.TryGetValue(audioFormat, out string? fileSuffix))
                 {

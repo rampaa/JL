@@ -2,8 +2,8 @@ namespace JL.Core.Deconjugation;
 
 internal enum RuleType
 {
-    Standard,
-    Rewrite,
-    OnlyFinal,
-    NeverFinal
+    Standard = 0,
+    Rewrite = 1,
+    OnlyFinal = 2,
+    NeverFinal = 3
 }
