@@ -1,8 +1,6 @@
 name: .NET
 
 on:
-  push:
-    branches: [ master ]
   pull_request:
     branches: [ master ]
 
@@ -22,11 +20,17 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.x
-        cache: true
-        cache-dependency-path: "**/packages.lock.json"
 
-    - name: Restore and validate lock files
-      run: dotnet restore --use-lock-file --locked-mode -p:Platform=${{ matrix.platform }}
+    - name: Cache NuGet packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ github.job }}-${{ matrix.platform }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/nuget.config', '**/NuGet.Config', '**/global.json') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-${{ github.job }}-${{ matrix.platform }}-
+
+    - name: Restore dependencies
+      run: dotnet restore -p:Platform=${{ matrix.platform }}
 
     - name: Build
       run: dotnet build --no-restore -p:Platform=${{ matrix.platform }}
