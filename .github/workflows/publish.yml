@@ -48,19 +48,16 @@ jobs:
           - kind: windowsx64
             os: windows-latest
             target: win-x64
-            msvc_arch: x64
             platform: x64
             
           - kind: windowsx86
             os: windows-latest
             target: win-x86
-            msvc_arch: x86
             platform: x86
             
           - kind: windowsarm64
             os: windows-latest
             target: win-arm64
-            msvc_arch: amd64_arm64
             platform: ARM64
             
     runs-on: ${{ matrix.os }}
@@ -86,9 +83,23 @@ jobs:
           path: sqlite-src
 
       - name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: ${{ matrix.msvc_arch }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $previousEnvironment = [Environment]::GetEnvironmentVariables()
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $installationPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($installationPath)) {
+            throw 'Visual Studio C++ Build Tools were not found'
+          }
+          Import-Module (Join-Path $installationPath 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
+          $targetArchitecture = '${{ matrix.platform }}'.ToLowerInvariant()
+          Enter-VsDevShell -VsInstallPath $installationPath -SkipAutomaticLocation -DevCmdArguments "-arch=$targetArchitecture -host_arch=x64" | Out-Host
+          foreach ($variable in Get-ChildItem Env:) {
+            if ($previousEnvironment[$variable.Name] -cne $variable.Value) {
+              "$($variable.Name)=$($variable.Value)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            }
+          }
 
       - name: Build application
         run: dotnet build JL.Windows/JL.Windows.csproj --runtime ${{ matrix.target }} -c Release -p:Platform=${{ matrix.platform }}
@@ -169,6 +180,7 @@ jobs:
           # Replace bundled SQLite with custom build
           cp sqlite-build/e_sqlite3.dll "${release_name}/e_sqlite3.dll"
 
+          # Mark JL as LARGEADDRESSAWARE
           # Setup MSVC already puts editbin on PATH.
           if [ "${{ matrix.target }}" = "win-x86" ]; then
             editbin /NOLOGO /LARGEADDRESSAWARE "${release_name}/JL.exe"
@@ -177,7 +189,7 @@ jobs:
           #Sign with self-signed certificate
           pfxCertFilePath=${release_name}/JLCertificate.pfx
           echo "${BASE64_PFX}" | base64 --decode > "${pfxCertFilePath}"
-          pwsh -c '$password = ConvertTo-SecureString -String '"${PFX_PASSWORD}"' -Force -AsPlainText;''$pfx = Get-PfxCertificate -FilePath '"$pfxCertFilePath"' -Password $password -NoPromptForPassword;''Set-AuthenticodeSignature -FilePath '"$release_name"'/JL.exe -Certificate $pfx -HashAlgorithm SHA256;'
+          pwsh -c '$password = ConvertTo-SecureString -String '"${PFX_PASSWORD}"' -Force -AsPlainText;''$pfx = Get-PfxCertificate -FilePath '"$pfxCertFilePath"' -Password $password -NoPromptForPassword;''Set-AuthenticodeSignature -FilePath '"$release_name"'/JL.exe -Certificate $pfx -HashAlgorithm SHA256 | Format-List SignerCertificate, Status, StatusMessage, Path | Out-String -Width 4096;'
           rm "${pfxCertFilePath}"
           
           # Pack files
