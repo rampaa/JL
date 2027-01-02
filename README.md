@@ -74,7 +74,7 @@ Hover over a word in the main window until its dictionary popup appears, then ri
 
 Each explanation opens in a new tab. Sending or retrying a message and receiving a reply move that chat to the far right. JL remembers the tab order when you reopen the window.
 
-Set **Default thinking level** in **Preferences → LLM** for new chats. The **Thinking level** selector in a tab changes that chat’s next request and stays saved with it. **Default** lets the server decide. Other levels use `reasoning_effort` and depend on the model. If the server rejects a level, choose **Default** and press **Retry**.
+New chats start at **Low** unless you change **Default thinking level** in **Preferences → LLM**. The **Thinking level** selector in a tab changes that chat’s next request and stays saved with it. **Default** lets the server decide. Other levels use `reasoning_effort` and depend on the model. If the server rejects a level, choose **Default** and press **Retry**.
 
 JL displays text as it arrives from streaming servers and formats the finished answer as Markdown. Expand **Thinking** above the answer to see any thinking text the server shares. **Stop** discards the unfinished reply and leaves the question ready to retry. Press Enter to send a follow-up or Shift+Enter for a new line. Each follow-up sends the tab’s questions and answers to the currently configured server. JL leaves out thinking text and usage statistics.
 

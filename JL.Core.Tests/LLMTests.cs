@@ -111,7 +111,7 @@ internal sealed class LLMTests
         Assert.That(client.DefaultRequestHeaders.Authorization, Is.Null);
         using JsonDocument body = JsonDocument.Parse(handler.Body);
         Assert.That(body.RootElement.GetProperty("model").GetString(), Is.EqualTo("test-model"));
-        Assert.That(body.RootElement.TryGetProperty("reasoning_effort", out _), Is.False);
+        Assert.That(body.RootElement.GetProperty("reasoning_effort").GetString(), Is.EqualTo("low"));
         Assert.That(body.RootElement.GetProperty("stream").GetBoolean(), Is.True);
         Assert.That(body.RootElement.GetProperty("stream_options").GetProperty("include_usage").GetBoolean(), Is.True);
         JsonElement history = body.RootElement.GetProperty("messages");
@@ -122,6 +122,17 @@ internal sealed class LLMTests
             Assert.That(history[i].GetProperty("role").GetString(), Is.EqualTo(chat.Messages[i].Role));
             Assert.That(history[i].GetProperty("content").GetString(), Is.EqualTo(chat.Messages[i].Content));
         }
+    }
+
+    [Test]
+    public async Task ExplicitServerDefaultOmitsThinkingLevel()
+    {
+        using TestHandler handler = new("""{"choices":[{"message":{"content":"Answer"}}]}""");
+        using HttpClient client = new(handler);
+        LLMChat chat = new("Test") { ThinkingLevel = LLMThinkingLevel.Default, Messages = { new LLMMessage("user", "Test") } };
+        _ = await LLMClient.CompleteChat(client, new Uri(LLMClient.DefaultUrl), "local", "", chat, null, CancellationToken.None).ConfigureAwait(false);
+        using JsonDocument body = JsonDocument.Parse(handler.Body);
+        Assert.That(body.RootElement.TryGetProperty("reasoning_effort", out _), Is.False);
     }
 
     [TestCase("not json")]
@@ -295,7 +306,7 @@ internal sealed class LLMTests
         _ = command.ExecuteNonQuery();
         LLMChatDBUtils.EnsureChatColumns(connection);
         LLMChatDBUtils.EnsureChatColumns(connection);
-        LLMChat chat = LLMChatDBUtils.Load(connection, 1, LLMThinkingLevel.Low).Single();
+        LLMChat chat = LLMChatDBUtils.Load(connection, 1).Single();
         Assert.That(chat.ThinkingLevel, Is.EqualTo(LLMThinkingLevel.Low));
         chat.ThinkingLevel = LLMThinkingLevel.None;
         chat.Messages.Add(new LLMMessage("assistant", "Cat") { Thinking = "Note", Usage = new LLMUsage(2, 3, 5, null, 12.3, true), Truncated = true });

@@ -56,7 +56,7 @@ public static class LLMChatDBUtils
         return command.ExecuteScalar() is not null;
     }
 
-    public static List<LLMChat> Load(SqliteConnection connection, int profileId, LLMThinkingLevel defaultThinkingLevel = LLMThinkingLevel.Default)
+    public static List<LLMChat> Load(SqliteConnection connection, int profileId, LLMThinkingLevel defaultThinkingLevel = LLMClient.DefaultThinkingLevel)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "SELECT id, title, messages, thinking_level FROM llm_chat WHERE profile_id = @profileId ORDER BY activity_order, id;";

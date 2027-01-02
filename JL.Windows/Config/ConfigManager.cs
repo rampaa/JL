@@ -42,7 +42,7 @@ internal sealed class ConfigManager
     public bool LLMIntegration { get; private set; }
     public string LLMAddress { get; private set; } = LLMClient.DefaultUrl;
     public string LLMModel { get; private set; } = LLMClient.DefaultModel;
-    public LLMThinkingLevel LLMDefaultThinkingLevel { get; private set; }
+    public LLMThinkingLevel LLMDefaultThinkingLevel { get; private set; } = LLMClient.DefaultThinkingLevel;
     public string LLMApiKey { get; private set; } = "";
     public string LLMExplainPrompt { get; private set; } = LLMPrompt.DefaultTemplate;
 
@@ -482,7 +482,7 @@ internal sealed class ConfigManager
         bool upgradingLLMSettings = !configs.ContainsKey(nameof(LLMIntegration)) && configs.ContainsKey(nameof(LLMAddress));
         LLMAddress = ConfigDBManager.GetValueFromConfig(connection, configs, LLMClient.DefaultUrl, nameof(LLMAddress));
         LLMModel = ConfigDBManager.GetValueFromConfig(connection, configs, LLMClient.DefaultModel, nameof(LLMModel));
-        LLMDefaultThinkingLevel = ConfigDBManager.GetValueEnumValueFromConfig(connection, configs, LLMThinkingLevel.Default, nameof(LLMDefaultThinkingLevel));
+        LLMDefaultThinkingLevel = ConfigDBManager.GetValueEnumValueFromConfig(connection, configs, LLMClient.DefaultThinkingLevel, nameof(LLMDefaultThinkingLevel));
         LLMApiKey = UnprotectApiKey(ConfigDBManager.GetValueFromConfig(connection, configs, "", nameof(LLMApiKey)));
         LLMExplainPrompt = ConfigDBManager.GetValueFromConfig(connection, configs, LLMPrompt.DefaultTemplate, nameof(LLMExplainPrompt));
         bool previouslyUsedLLM = upgradingLLMSettings
@@ -1673,7 +1673,7 @@ internal sealed class ConfigManager
         {
             ConfigDBManager.UpdateSetting(command, configs, nameof(LLMAddress), preferenceWindow.LLMAddressTextBox.Text.Trim());
             ConfigDBManager.UpdateSetting(command, configs, nameof(LLMModel), preferenceWindow.LLMModelTextBox.Text.Trim());
-            LLMThinkingLevel thinkingLevel = preferenceWindow.LLMDefaultThinkingLevelComboBox.SelectedItem is LLMThinkingLevel level ? level : LLMThinkingLevel.Default;
+            LLMThinkingLevel thinkingLevel = preferenceWindow.LLMDefaultThinkingLevelComboBox.SelectedItem is LLMThinkingLevel level ? level : LLMClient.DefaultThinkingLevel;
             ConfigDBManager.UpdateSetting(command, configs, nameof(LLMDefaultThinkingLevel), thinkingLevel.ToString());
             ConfigDBManager.UpdateSetting(command, configs, nameof(LLMExplainPrompt), preferenceWindow.LLMExplainPromptTextBox.Text);
             string llmApiKey = preferenceWindow.LLMApiKeyBox.Password.Trim();

@@ -12,6 +12,7 @@ public static class LLMClient
 {
     public const string DefaultUrl = "http://127.0.0.1:9931/v1/chat/completions";
     public const string DefaultModel = "local";
+    public const LLMThinkingLevel DefaultThinkingLevel = LLMThinkingLevel.Low;
 
     private static readonly HttpClient s_client = new(new HttpClientHandler
     {
