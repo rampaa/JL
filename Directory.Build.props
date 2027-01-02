@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="Directory.Solution.props" />
+
   <PropertyGroup>
     <Version>4.3.0</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>

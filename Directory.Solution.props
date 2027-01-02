@@ -1,0 +1,8 @@
+<Project>
+  <!-- JL requires an architecture-specific build, even when no platform is supplied. -->
+  <PropertyGroup Condition="'$(Platform)' == ''">
+    <Platform Condition="'$(PROCESSOR_ARCHITECTURE)' == 'ARM64'">ARM64</Platform>
+    <Platform Condition="'$(PROCESSOR_ARCHITECTURE)' == 'x86'">x86</Platform>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+  </PropertyGroup>
+</Project>
