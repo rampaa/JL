@@ -49,10 +49,8 @@
                                              TextWrapping="Wrap" Background="Transparent" BorderThickness="0" Padding="8" FontSize="14"
                                              VerticalScrollBarVisibility="Disabled" Foreground="{DynamicResource PrimaryTextBrush}" Opacity="0.8" />
                                 </Expander>
-                                <TextBlock Text="{Binding Message.Content}" TextWrapping="Wrap" FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}"
-                                           Visibility="{Binding HasPreview, Converter={StaticResource VisibleIfTrue}}" />
-                                <RichTextBox local:LLMMarkdown.Message="{Binding Completed}" Hyperlink.RequestNavigate="Message_RequestNavigate"
-                                             Visibility="{Binding IsComplete, Converter={StaticResource VisibleIfTrue}}"
+                                <RichTextBox local:LLMMarkdown.Message="{Binding Message}" Hyperlink.RequestNavigate="Message_RequestNavigate"
+                                             Visibility="{Binding HasContent, Converter={StaticResource VisibleIfTrue}}"
                                              IsReadOnly="True" IsDocumentEnabled="True" IsUndoEnabled="False" VerticalScrollBarVisibility="Disabled"
                                              FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}" Background="Transparent"
                                              BorderThickness="0" Padding="0" />

@@ -191,7 +191,7 @@ internal sealed partial class LLMChatView
         _request = request;
         _followStream = true;
         UpdateControls($"Waiting for {config.LLMModel}…");
-        ChatItem pending = new(new LLMMessage("assistant", ""), false);
+        ChatItem pending = new(new LLMMessage("assistant", ""));
         Progress<LLMMessage> progress = new(message =>
         {
             if (ReferenceEquals(_request, request) && !request.IsCancellationRequested)
@@ -201,7 +201,7 @@ internal sealed partial class LLMChatView
                     UpdateControls(message.Content.Length is 0 ? "Thinking…" : "Generating…");
                 }
 
-                pending.Update(message, false);
+                pending.Update(message);
                 if (message.Usage is not null)
                 {
                     ShowUsage(message);
@@ -214,7 +214,7 @@ internal sealed partial class LLMChatView
         {
             LLMMessage response = await LLMClient.CompleteChat(endpoint, config.LLMModel, config.LLMApiKey, _chat, progress, request.Token).ConfigureAwait(true);
             request.Token.ThrowIfCancellationRequested();
-            pending.Update(response, true);
+            pending.Update(response);
             _chat.Messages.Add(response);
             SaveChat();
         }
@@ -249,7 +249,7 @@ internal sealed partial class LLMChatView
         finally
         {
             _request = null;
-            if (!pending.IsComplete)
+            if (AwaitingAnswer)
             {
                 Messages.Items.Remove(pending);
             }
@@ -313,19 +313,16 @@ internal sealed partial class LLMChatView
     }
 
     // Keep the same item while streaming so opening Thinking survives subsequent chunks.
-    private sealed class ChatItem(LLMMessage message, bool isComplete = true) : INotifyPropertyChanged
+    private sealed class ChatItem(LLMMessage message) : INotifyPropertyChanged
     {
         public LLMMessage Message { get; private set; } = message;
-        public bool IsComplete { get; private set; } = isComplete;
-        public LLMMessage? Completed => IsComplete ? Message : null;
         public bool HasThinking => Message.Thinking is not null;
-        public bool HasPreview => !IsComplete && Message.Content.Length > 0;
+        public bool HasContent => Message.Content.Length > 0;
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public void Update(LLMMessage value, bool complete)
+        public void Update(LLMMessage value)
         {
             Message = value;
-            IsComplete = complete;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
         }
     }

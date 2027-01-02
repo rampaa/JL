@@ -34,20 +34,24 @@ internal static class LLMMarkdown
 
     private static void MessageChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
     {
-        FlowDocument document = ((RichTextBox)sender).Document;
-        document.PagePadding = new Thickness();
-        document.Blocks.Clear();
-        if (e.NewValue is not LLMMessage message)
+        LLMMessage? previous = (LLMMessage?)e.OldValue;
+        LLMMessage? message = (LLMMessage?)e.NewValue;
+        // Thinking and usage updates can arrive without any new answer text.
+        if (previous?.Role == message?.Role && previous?.Content == message?.Content)
         {
             return;
         }
 
-        if (message.Role == "assistant")
+        RichTextBox box = (RichTextBox)sender;
+        using IDisposable change = box.DeclareChangeBlock();
+        box.Document.PagePadding = new Thickness();
+        BlockCollection blocks = box.Document.Blocks;
+        if (message is { Role: "assistant", Content.Length: > 0 })
         {
             try
             {
-                AddBlocks(Markdown.Parse(message.Content, s_pipeline), document.Blocks);
-                if (document.Blocks.Count > 0)
+                UpdateMarkdown(message.Content, previous?.Content, blocks);
+                if (blocks.Count > 0)
                 {
                     return;
                 }
@@ -56,17 +60,54 @@ internal static class LLMMarkdown
             {
                 // A malformed reply must not prevent its chat from being reopened.
                 LoggerManager.Logger.Warning("Could not format LLM response ({ErrorType})", ex.GetType().Name);
-                document.Blocks.Clear();
             }
         }
 
-        document.Blocks.Add(new Paragraph(new Run(message.Content)) { Margin = new Thickness() });
+        blocks.Clear();
+        if (message is { Content.Length: > 0 })
+        {
+            blocks.Add(new Paragraph(new Run(message.Content)) { Margin = new Thickness() });
+        }
     }
 
-    private static void AddBlocks(ContainerBlock source, BlockCollection destination)
+    private static void UpdateMarkdown(string content, string? previous, BlockCollection blocks)
     {
-        foreach (Markdig.Syntax.Block block in source)
+        MarkdownDocument source = Markdown.Parse(content, s_pipeline);
+        // A reference definition at the end can change links anywhere in the answer.
+        bool reusable = source.GetLinkReferenceDefinitions(addGroup: false).Links.Count is 0;
+        int keep = 0;
+        if (reusable && previous is not null && content.StartsWith(previous, StringComparison.Ordinal))
         {
+            // Always rebuild the last block. It may still grow or change type as tokens arrive.
+            System.Windows.Documents.Block? current = blocks.FirstBlock;
+            while (current?.NextBlock is not null && keep < source.Count
+                && current.Tag is (Type type, SourceSpan span) && source[keep].GetType() == type && source[keep].Span == span)
+            {
+                keep++;
+                current = current.NextBlock;
+            }
+        }
+
+        if (keep is 0)
+        {
+            blocks.Clear();
+        }
+        else
+        {
+            while (blocks.Count > keep)
+            {
+                _ = blocks.Remove(blocks.LastBlock);
+            }
+        }
+
+        AddBlocks(source, blocks, keep, reusable);
+    }
+
+    private static void AddBlocks(ContainerBlock source, BlockCollection destination, int start = 0, bool reusable = false)
+    {
+        for (int i = start; i < source.Count; i++)
+        {
+            Markdig.Syntax.Block block = source[i];
             System.Windows.Documents.Block element;
             switch (block)
             {
@@ -113,6 +154,11 @@ internal static class LLMMarkdown
             }
 
             element.Margin = new Thickness(0, destination.Count is 0 ? 0 : 10, 0, 0);
+            if (reusable)
+            {
+                element.Tag = (block.GetType(), block.Span);
+            }
+
             destination.Add(element);
         }
     }
