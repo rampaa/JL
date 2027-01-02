@@ -123,6 +123,7 @@ internal sealed partial class PopupWindow : IDisposable
     {
         base.OnSourceInitialized(e);
         WindowHandle = new WindowInteropHelper(this).Handle;
+        WinApi.SubscribeToWndProc(this);
         WinApi.SetNoRedirectionBitmapStyle(WindowHandle);
         _popupListViewScrollViewer = PopupListView.GetChildOfType<ScrollViewer>();
         Debug.Assert(_popupListViewScrollViewer is not null);
@@ -2837,6 +2838,7 @@ internal sealed partial class PopupWindow : IDisposable
 
     public void Dispose()
     {
+        WinApi.UnsubscribeFromWndProc(this);
         Owner = null;
         PopupWindowUtils.PopupWindows[PopupIndex] = null;
         PreviousTextBox = null;

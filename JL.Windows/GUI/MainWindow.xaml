@@ -15,109 +15,150 @@
         <SolidColorBrush Color="Black" Opacity="0.3" />
     </Window.Background>
 
-    <Grid x:Name="MainGrid">
-        <Border Name="TopBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="5" Background="Transparent"/>
-        <Border Name="RightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave" VerticalAlignment="Stretch" HorizontalAlignment="Right" Width="5" Background="Transparent"/>
-        <Border Name="LeftBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Stretch" HorizontalAlignment="Left" Width="5" Background="Transparent"/>
-        <Border Name="BottomBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Height="5" Background="Transparent"/>
-        <Border Name="TopRightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="Right" Width="5" Height="5" Background="Transparent"/>
-        <Border Name="BottomLeftBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="5" Height="5" Background="Transparent"/>
-        <Border Name="BottomRightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="5" Height="5" Background="Transparent"/>
-        <Border Name="TopLeftBorder"  MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="left" Height="5" Width="5" Background="Transparent"/>
+    <Grid>
+        <Grid x:Name="MainGrid">
+            <Border Name="TopBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="5" Background="Transparent"/>
+            <Border Name="RightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave" VerticalAlignment="Stretch" HorizontalAlignment="Right" Width="5" Background="Transparent"/>
+            <Border Name="LeftBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Stretch" HorizontalAlignment="Left" Width="5" Background="Transparent"/>
+            <Border Name="BottomBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Height="5" Background="Transparent"/>
+            <Border Name="TopRightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="Right" Width="5" Height="5" Background="Transparent"/>
+            <Border Name="BottomLeftBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="5" Height="5" Background="Transparent"/>
+            <Border Name="BottomRightBorder" MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="5" Height="5" Background="Transparent"/>
+            <Border Name="TopLeftBorder"  MouseDown="ResizeWindow" MouseEnter="Border_OnMouseEnter" MouseLeave="Border_OnMouseLeave"  VerticalAlignment="Top" HorizontalAlignment="left" Height="5" Width="5" Background="Transparent"/>
 
-        <Rectangle Name="TitleBar" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" VerticalAlignment="Top"
-                   HorizontalAlignment="Stretch" Height="15" Margin="5,5,5,5" Opacity="1" Fill="Transparent"
-                   MouseEnter="TitleBar_MouseEnter" MouseLeave="TitleBar_MouseLeave" ContextMenuOpening="TitleBar_ContextMenuOpening" ContextMenuClosing="Window_ContextMenuClosing">
-            <Rectangle.ContextMenu>
-                <ContextMenu Name="TitleBarContextMenu">
-                    <MenuItem
-                        Header="Minimize"
-                        Click="MinimizeWindow" />
-                    <MenuItem
-                        Header="Close"
-                        Click="CloseWindow"
-                        InputGestureText="Alt+F4"/>
-                </ContextMenu>
-            </Rectangle.ContextMenu>
-        </Rectangle>
-
-        <c:EffectWrapper x:Name="MainTextBoxEffectWrapper" Margin="5,20,5,5">
-            <TextBox x:Name="MainTextBox" TextWrapping="Wrap" VerticalContentAlignment="Top" HorizontalContentAlignment="Left" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-                 Background="Transparent" FontSize="{Binding Value, ElementName=FontSizeSlider}" TextChanged="MainTextBox_TextChanged"
-                 IsReadOnly="True" BorderThickness="0,0,0,0" MouseMove="MainTextBox_MouseMove" TextBlock.LineHeight="Auto" TextBlock.LineStackingStrategy="MaxHeight"
-                 VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" AutoWordSelection="False"
-                 MouseWheel="MainTextBox_MouseWheel" Cursor="Arrow" PreviewTouchDown="MainTextBox_PreviewTouchDown" PreviewTouchUp="MainTextBox_PreviewTouchUp"
-                 FlowDirection="LeftToRight" IsInactiveSelectionHighlightEnabled="True" IsUndoEnabled="False" UndoLimit="0"
-                 PreviewMouseUp="MainTextBox_PreviewMouseUp" ContextMenuOpening="MainTextBox_ContextMenuOpening" ContextMenuClosing="Window_ContextMenuClosing" AcceptsReturn="True" AcceptsTab="True">
-                <TextBox.ContextMenu>
-                    <ContextMenu Name="MainTextBoxContextMenu" TextBlock.LineHeight="Auto" TextBlock.LineStackingStrategy="MaxHeight">
+            <Rectangle Name="TitleBar" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" VerticalAlignment="Top"
+                       HorizontalAlignment="Stretch" Height="15" Margin="5,5,5,5" Opacity="1" Fill="Transparent"
+                       MouseEnter="TitleBar_MouseEnter" MouseLeave="TitleBar_MouseLeave" ContextMenuOpening="TitleBar_ContextMenuOpening" ContextMenuClosing="Window_ContextMenuClosing">
+                <Rectangle.ContextMenu>
+                    <ContextMenu Name="TitleBarContextMenu">
                         <MenuItem
-                            Name="AddNameMenuItem"
-                            Header="Add name"
-                            Click="AddName" />
+                            Header="Minimize"
+                            Click="MinimizeWindow" />
                         <MenuItem
-                            Name="AddWordMenuItem"
-                            Header="Add word"
-                            Click="AddWord" />
-                        <MenuItem
-                            Header="Copy"
-                            Command="Copy"/>
-                        <MenuItem
-                            Name="EnableEditingMenuItem"
-                            Header="Enable editing"
-                            IsCheckable="True"
-                            Click="ToggleIsReadOnly" />
-                        <MenuItem
-                            Name="SearchMenuItem"
-                            Header="Search"
-                            Click="SearchWithBrowser" />
-                        <MenuItem
-                            Name="AnkiSearchMenuItem"
-                            Header="Search (Anki)"
-                            Click="SearchWithAnkiConnect" />
-                        <MenuItem
-                            Name="ExplainUsageMenuItem"
-                            Header="LLM/Explain usage"
-                            Visibility="Collapsed"
-                            Click="ExplainUsage" />
-                        <MenuItem
-                            Name="OpenLLMChatsMenuItem"
-                            Header="LLM/Open chats"
-                            Visibility="Collapsed"
-                            Click="OpenLLMChats" />
-                        <MenuItem
-                            Name="StatsMenuItem"
-                            Header="Stats"
-                            Click="ShowStats" />
-                        <MenuItem
-                            Name="ManageAudioSourcesMenuItem"
-                            Header="Manage audio sources"
-                            Click="ShowManageAudioSourcesWindow" />
-                        <MenuItem
-                            Name="ManageFrequenciesMenuItem"
-                            Header="Manage frequencies"
-                            Click="ShowManageFrequenciesWindow" />
-                        <MenuItem
-                            Name="ManageDictionariesMenuItem"
-                            Header="Manage dictionaries"
-                            Click="ShowManageDictionariesWindow" />
-                        <MenuItem
-                            Name="PreferencesMenuItem"
-                            Header="Preferences"
-                            Click="ShowPreferences" />
+                            Header="Close"
+                            Click="CloseWindow"
+                            InputGestureText="Alt+F4"/>
                     </ContextMenu>
-                </TextBox.ContextMenu>
-            </TextBox>
-        </c:EffectWrapper>
+                </Rectangle.ContextMenu>
+            </Rectangle>
 
-        <DockPanel Margin="10,0,0,0" HorizontalAlignment="Left">
-            <StackPanel Width="20">
-                <TextBlock x:Name="OpacityButton" HorizontalAlignment="Center" MouseLeave="TitleBarButtonMouseLeave"
-                   Text="☯" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" FontFamily="Meiryo UI"
-                   MouseDown="OpacityButton_MouseDown" ToolTip="Opacity" FontWeight="Normal" FontSize="18">
-                    <TextBlock.Background>
-                        <SolidColorBrush Color="Black" Opacity="0.002"/>
-                    </TextBlock.Background>
+            <c:EffectWrapper x:Name="MainTextBoxEffectWrapper" Margin="5,20,5,5">
+                <TextBox x:Name="MainTextBox" TextWrapping="Wrap" VerticalContentAlignment="Top" HorizontalContentAlignment="Left" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                     Background="Transparent" FontSize="{Binding Value, ElementName=FontSizeSlider}" TextChanged="MainTextBox_TextChanged"
+                     IsReadOnly="True" BorderThickness="0,0,0,0" MouseMove="MainTextBox_MouseMove" TextBlock.LineHeight="Auto" TextBlock.LineStackingStrategy="MaxHeight"
+                     VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" AutoWordSelection="False"
+                     MouseWheel="MainTextBox_MouseWheel" Cursor="Arrow" PreviewTouchDown="MainTextBox_PreviewTouchDown" PreviewTouchUp="MainTextBox_PreviewTouchUp"
+                     FlowDirection="LeftToRight" IsInactiveSelectionHighlightEnabled="True" IsUndoEnabled="False" UndoLimit="0"
+                     PreviewMouseUp="MainTextBox_PreviewMouseUp" ContextMenuOpening="MainTextBox_ContextMenuOpening" ContextMenuClosing="Window_ContextMenuClosing" AcceptsReturn="True" AcceptsTab="True">
+                    <TextBox.ContextMenu>
+                        <ContextMenu Name="MainTextBoxContextMenu" TextBlock.LineHeight="Auto" TextBlock.LineStackingStrategy="MaxHeight">
+                            <MenuItem
+                                Name="AddNameMenuItem"
+                                Header="Add name"
+                                Click="AddName" />
+                            <MenuItem
+                                Name="AddWordMenuItem"
+                                Header="Add word"
+                                Click="AddWord" />
+                            <MenuItem
+                                Header="Copy"
+                                Command="Copy"/>
+                            <MenuItem
+                                Name="EnableEditingMenuItem"
+                                Header="Enable editing"
+                                IsCheckable="True"
+                                Click="ToggleIsReadOnly" />
+                            <MenuItem
+                                Name="SearchMenuItem"
+                                Header="Search"
+                                Click="SearchWithBrowser" />
+                            <MenuItem
+                                Name="AnkiSearchMenuItem"
+                                Header="Search (Anki)"
+                                Click="SearchWithAnkiConnect" />
+                            <MenuItem
+                                Name="ExplainUsageMenuItem"
+                                Header="LLM/Explain usage"
+                                Visibility="Collapsed"
+                                Click="ExplainUsage" />
+                            <MenuItem
+                                Name="OpenLLMChatsMenuItem"
+                                Header="LLM/Open chats"
+                                Visibility="Collapsed"
+                                Click="OpenLLMChats" />
+                            <MenuItem
+                                Name="StatsMenuItem"
+                                Header="Stats"
+                                Click="ShowStats" />
+                            <MenuItem
+                                Name="ManageAudioSourcesMenuItem"
+                                Header="Manage audio sources"
+                                Click="ShowManageAudioSourcesWindow" />
+                            <MenuItem
+                                Name="ManageFrequenciesMenuItem"
+                                Header="Manage frequencies"
+                                Click="ShowManageFrequenciesWindow" />
+                            <MenuItem
+                                Name="ManageDictionariesMenuItem"
+                                Header="Manage dictionaries"
+                                Click="ShowManageDictionariesWindow" />
+                            <MenuItem
+                                Name="PreferencesMenuItem"
+                                Header="Preferences"
+                                Click="ShowPreferences" />
+                        </ContextMenu>
+                    </TextBox.ContextMenu>
+                </TextBox>
+            </c:EffectWrapper>
+
+            <DockPanel Margin="10,0,0,0" HorizontalAlignment="Left">
+                <StackPanel Width="20">
+                    <TextBlock x:Name="OpacityButton" HorizontalAlignment="Center" MouseLeave="TitleBarButtonMouseLeave"
+                       Text="☯" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" FontFamily="Meiryo UI"
+                       MouseDown="OpacityButton_MouseDown" ToolTip="Opacity" FontWeight="Normal" FontSize="18">
+                        <TextBlock.Background>
+                            <SolidColorBrush Color="Black" Opacity="0.002"/>
+                        </TextBlock.Background>
+                        <TextBlock.CacheMode>
+                            <BitmapCache EnableClearType="True" SnapsToDevicePixels="True"/>
+                        </TextBlock.CacheMode>
+                        <TextBlock.Effect>
+                            <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <Slider x:Name="OpacitySlider" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Height="100" Maximum="100" Value="30" Visibility="Collapsed"
+                    Minimum="0.2" ToolTip="{Binding Value, ElementName=OpacitySlider}"
+                    ValueChanged="OpacitySlider_ValueChanged" LostMouseCapture="OpacitySlider_LostMouseCapture"
+                    IsMoveToPointEnabled="True" IsSnapToTickEnabled="True"
+                    ScrollViewer.VerticalScrollBarVisibility="Disabled" LostFocus="OpacitySlider_LostFocus">
+                    </Slider>
+                </StackPanel>
+                <StackPanel Margin="5,0,0,0" Width="20">
+                    <TextBlock x:Name="FontSizeButton" HorizontalAlignment="Center" MouseLeave="TitleBarButtonMouseLeave"
+                       Text="T" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" FontFamily="Meiryo UI"
+                       MouseDown="FontSizeButton_MouseDown" ToolTip="Font Size" FontSize="18">
+                        <TextBlock.Background>
+                            <SolidColorBrush Color="Black" Opacity="0.002"/>
+                        </TextBlock.Background>
+                        <TextBlock.Effect>
+                            <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <Slider x:Name="FontSizeSlider" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Height="100" Value="50" Maximum="300" Minimum="1" Visibility="Collapsed"
+                    ToolTip="{Binding Value, ElementName=FontSizeSlider}"
+                    ValueChanged="FontSizeSlider_ValueChanged" LostMouseCapture="FontSizeSlider_LostMouseCapture"
+                    IsMoveToPointEnabled="True" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                    IsSnapToTickEnabled="True" LostFocus="FontSizeSlider_LostFocus">
+                    </Slider>
+                </StackPanel>
+            </DockPanel>
+
+            <DockPanel Margin="0,0,10,0" HorizontalAlignment="Right">
+                <TextBlock x:Name="MinimizeButton"
+                       Text="−" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" MouseLeftButtonUp="MinimizeWindow" FontFamily="Meiryo UI"
+                       MouseEnter="Button_MouseEnter" MouseLeave="Button_MouseLeave" ToolTip="Minimize" FontSize="18" Margin="0,0,10,0" HorizontalAlignment="Center">
                     <TextBlock.CacheMode>
                         <BitmapCache EnableClearType="True" SnapsToDevicePixels="True"/>
                     </TextBlock.CacheMode>
@@ -125,54 +166,18 @@
                         <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
                     </TextBlock.Effect>
                 </TextBlock>
-                <Slider x:Name="OpacitySlider" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top"
-                Height="100" Maximum="100" Value="30" Visibility="Collapsed"
-                Minimum="0.2" ToolTip="{Binding Value, ElementName=OpacitySlider}"
-                ValueChanged="OpacitySlider_ValueChanged" LostMouseCapture="OpacitySlider_LostMouseCapture"
-                IsMoveToPointEnabled="True" IsSnapToTickEnabled="True"
-                ScrollViewer.VerticalScrollBarVisibility="Disabled" LostFocus="OpacitySlider_LostFocus">
-                </Slider>
-            </StackPanel>
-            <StackPanel Margin="5,0,0,0" Width="20">
-                <TextBlock x:Name="FontSizeButton" HorizontalAlignment="Center" MouseLeave="TitleBarButtonMouseLeave"
-                   Text="T" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" FontFamily="Meiryo UI"
-                   MouseDown="FontSizeButton_MouseDown" ToolTip="Font Size" FontSize="18">
-                    <TextBlock.Background>
-                        <SolidColorBrush Color="Black" Opacity="0.002"/>
-                    </TextBlock.Background>
+                <TextBlock x:Name="CloseButton" HorizontalAlignment="Center"
+                       Text="x" TextWrapping="NoWrap" VerticalAlignment="Top" Foreground="White"
+                       MouseLeftButtonUp="CloseWindow" MouseEnter="Button_MouseEnter"
+                       MouseLeave="Button_MouseLeave" ToolTip="Close" FontFamily="Meiryo UI" FontSize="18">
                     <TextBlock.Effect>
                         <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
                     </TextBlock.Effect>
                 </TextBlock>
-                <Slider x:Name="FontSizeSlider" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top"
-                Height="100" Value="50" Maximum="300" Minimum="1" Visibility="Collapsed"
-                ToolTip="{Binding Value, ElementName=FontSizeSlider}"
-                ValueChanged="FontSizeSlider_ValueChanged" LostMouseCapture="FontSizeSlider_LostMouseCapture"
-                IsMoveToPointEnabled="True" ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                IsSnapToTickEnabled="True" LostFocus="FontSizeSlider_LostFocus">
-                </Slider>
-            </StackPanel>
-        </DockPanel>
+            </DockPanel>
+        </Grid>
 
-        <DockPanel Margin="0,0,10,0" HorizontalAlignment="Right">
-            <TextBlock x:Name="MinimizeButton"
-                   Text="−" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="White" MouseLeftButtonUp="MinimizeWindow" FontFamily="Meiryo UI"
-                   MouseEnter="Button_MouseEnter" MouseLeave="Button_MouseLeave" ToolTip="Minimize" FontSize="18" Margin="0,0,10,0" HorizontalAlignment="Center">
-                <TextBlock.CacheMode>
-                    <BitmapCache EnableClearType="True" SnapsToDevicePixels="True"/>
-                </TextBlock.CacheMode>
-                <TextBlock.Effect>
-                    <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
-                </TextBlock.Effect>
-            </TextBlock>
-            <TextBlock x:Name="CloseButton" HorizontalAlignment="Center"
-                   Text="x" TextWrapping="NoWrap" VerticalAlignment="Top" Foreground="White"
-                   MouseLeftButtonUp="CloseWindow" MouseEnter="Button_MouseEnter"
-                   MouseLeave="Button_MouseLeave" ToolTip="Close" FontFamily="Meiryo UI" FontSize="18">
-                <TextBlock.Effect>
-                    <DropShadowEffect ShadowDepth="0.5" BlurRadius="3" Direction="320" Opacity="0.8" RenderingBias="Quality" />
-                </TextBlock.Effect>
-            </TextBlock>
-        </DockPanel>
+        <Border x:Name="FocusBorder" BorderBrush="Yellow" BorderThickness="2" Visibility="Collapsed"
+                IsHitTestVisible="False" SnapsToDevicePixels="True" />
     </Grid>
 </Window>

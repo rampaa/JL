@@ -36,6 +36,7 @@ internal static partial class WinApi
         internal const int SW_SHOWNOACTIVATE = 4;
         internal const int SW_SHOWMINNOACTIVE = 7;
         internal const int WM_CLIPBOARDUPDATE = 0x031D;
+        internal const int WM_NCACTIVATE = 0x0086;
         // internal const int WM_ERASEBKGND = 0x0014;
         internal const int WM_HOTKEY = 0x0312;
         internal const int WM_SYSCOMMAND = 0x0112;
@@ -312,14 +313,22 @@ internal static partial class WinApi
                 nameof(windowSource));
         }
 
-        source.AddHook(WndProc);
+        source.AddHook(ActivationWndProc);
+        if (windowSource is MainWindow)
+        {
+            source.AddHook(WndProc);
+        }
     }
 
     public static void UnsubscribeFromWndProc(Window windowSource)
     {
         if (PresentationSource.FromVisual(windowSource) is HwndSource source)
         {
-            source.RemoveHook(WndProc);
+            source.RemoveHook(ActivationWndProc);
+            if (windowSource is MainWindow)
+            {
+                source.RemoveHook(WndProc);
+            }
         }
     }
 
@@ -505,6 +514,12 @@ internal static partial class WinApi
         return GetForegroundWindow();
     }
 
+    public static bool IsJLForeground()
+    {
+        _ = GetWindowThreadProcessId(GetForegroundWindow(), out uint processId);
+        return processId == Environment.ProcessId;
+    }
+
     public static void GiveFocusToWindow(nint windowHandle)
     {
         if (!SetForegroundWindow(windowHandle))
@@ -585,12 +600,22 @@ internal static partial class WinApi
             return;
         }
 
-        nint foregroundWindowHandle = GetForegroundWindow();
-        _ = GetWindowThreadProcessId(foregroundWindowHandle, out uint processId);
-        if (processId != Environment.ProcessId)
+        if (!IsJLForeground())
         {
             firstPopupWindow.HidePopup();
         }
+    }
+
+    private static nint ActivationWndProc(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        // Bringing an already focused lookup or main window to the foreground
+        // after a hover lookup may not raise another WPF keyboard focus event.
+        if (msg is WM_NCACTIVATE)
+        {
+            MainWindow.Instance.UpdateFocusBorder();
+        }
+
+        return 0;
     }
 
     private static nint WndProc(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)

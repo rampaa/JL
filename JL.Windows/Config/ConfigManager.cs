@@ -80,6 +80,7 @@ internal sealed class ConfigManager
     public bool OnlyCaptureTextWithJapaneseChars { get; private set; } = true;
     public bool DisableLookupsForNonJapaneseCharsInMainWindow { get; private set; } // = false;
     public bool MainWindowFocusOnHover { get; private set; } // = false;
+    public bool ShowMainWindowBorderOnFocus { get; private set; } // = false;
     public bool SteppedBacklogWithMouseWheel { get; private set; } = true;
     public bool HideAllTitleBarButtonsWhenMouseIsNotOverTitleBar { get; set; } = true;
     public int MaxBacklogCapacity { get; private set; } = -1;
@@ -573,6 +574,8 @@ internal sealed class ConfigManager
         OnlyCaptureTextWithJapaneseChars = ConfigDBManager.GetValueFromConfig(connection, configs, OnlyCaptureTextWithJapaneseChars, nameof(OnlyCaptureTextWithJapaneseChars));
         DisableLookupsForNonJapaneseCharsInMainWindow = ConfigDBManager.GetValueFromConfig(connection, configs, DisableLookupsForNonJapaneseCharsInMainWindow, nameof(DisableLookupsForNonJapaneseCharsInMainWindow));
         MainWindowFocusOnHover = ConfigDBManager.GetValueFromConfig(connection, configs, MainWindowFocusOnHover, nameof(MainWindowFocusOnHover));
+        ShowMainWindowBorderOnFocus = ConfigDBManager.GetValueFromConfig(connection, configs, false, nameof(ShowMainWindowBorderOnFocus));
+        MainWindow.Instance.UpdateFocusBorder();
         SteppedBacklogWithMouseWheel = ConfigDBManager.GetValueFromConfig(connection, configs, SteppedBacklogWithMouseWheel, nameof(SteppedBacklogWithMouseWheel));
         MainWindowDynamicHeight = ConfigDBManager.GetValueFromConfig(connection, configs, MainWindowDynamicHeight, nameof(MainWindowDynamicHeight));
         MainWindowDynamicWidth = ConfigDBManager.GetValueFromConfig(connection, configs, MainWindowDynamicWidth, nameof(MainWindowDynamicWidth));
@@ -1398,6 +1401,7 @@ internal sealed class ConfigManager
         preferenceWindow.OnlyCaptureTextWithJapaneseCharsCheckBox.IsChecked = OnlyCaptureTextWithJapaneseChars;
         preferenceWindow.DisableLookupsForNonJapaneseCharsInMainWindowCheckBox.IsChecked = DisableLookupsForNonJapaneseCharsInMainWindow;
         preferenceWindow.MainWindowFocusOnHoverCheckBox.IsChecked = MainWindowFocusOnHover;
+        preferenceWindow.ShowMainWindowBorderOnFocusCheckBox.IsChecked = ShowMainWindowBorderOnFocus;
         preferenceWindow.SteppedBacklogWithMouseWheelCheckBox.IsChecked = SteppedBacklogWithMouseWheel;
         preferenceWindow.MaxBacklogCapacityNumericUpDown.Value = MaxBacklogCapacity;
         preferenceWindow.AlwaysShowBacklogCheckBox.IsChecked = AlwaysShowBacklog;
@@ -1769,6 +1773,9 @@ internal sealed class ConfigManager
 
         ConfigDBManager.UpdateSetting(command, configs, nameof(MainWindowFocusOnHover),
             preferenceWindow.MainWindowFocusOnHoverCheckBox.IsChecked.ToString());
+
+        ConfigDBManager.UpdateSetting(command, configs, nameof(ShowMainWindowBorderOnFocus),
+            preferenceWindow.ShowMainWindowBorderOnFocusCheckBox.IsChecked.ToString());
 
         ConfigDBManager.UpdateSetting(command, configs, nameof(SteppedBacklogWithMouseWheel),
             preferenceWindow.SteppedBacklogWithMouseWheelCheckBox.IsChecked.ToString());

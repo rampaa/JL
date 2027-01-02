@@ -5,6 +5,7 @@ using System.Runtime;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Windows;
+using System.Windows.Input;
 using JL.Core.Frontend;
 using JL.Core.Utilities;
 using JL.Windows.Frontend;
@@ -70,6 +71,9 @@ internal sealed partial class App
         GUI.MainWindow mainWindow = GUI.MainWindow.Instance;
         FrontendManager.Frontend = new WindowsFrontend(mainWindow);
         MainWindow = mainWindow;
+        KeyboardFocusChangedEventHandler focusChanged = (_, _) => mainWindow.UpdateFocusBorder();
+        EventManager.RegisterClassHandler(typeof(Window), Keyboard.GotKeyboardFocusEvent, focusChanged, true);
+        EventManager.RegisterClassHandler(typeof(Window), Keyboard.LostKeyboardFocusEvent, focusChanged, true);
         mainWindow.Show();
     }
 

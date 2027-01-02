@@ -2182,6 +2182,15 @@ internal sealed partial class MainWindow : IDisposable
             && mousePosition.Y > physicalTop && mousePosition.Y - physicalHeight < physicalTop;
     }
 
+    public void UpdateFocusBorder()
+    {
+        // A hover lookup can give WPF local focus while another app receives keystrokes.
+        FocusBorder.Visibility = ConfigManager.Instance.ShowMainWindowBorderOnFocus
+            && Keyboard.FocusedElement is not null && WinApi.IsJLForeground()
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
     public void UpdateTextVisibility(bool showText)
     {
         ConfigManager configManager = ConfigManager.Instance;
