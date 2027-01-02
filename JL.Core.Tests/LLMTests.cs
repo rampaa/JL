@@ -18,7 +18,7 @@ internal sealed class LLMTests
     {
         const string text = "猫がいる。白い猫が走る！犬もいる。";
         string prompt = LLMPrompt.Format(LLMPrompt.DefaultTemplate, text, text.LastIndexOf('猫'), 1);
-        Assert.That(prompt, Is.EqualTo("Explain the usage of 猫 in the sentence 白い猫が走る！."));
+        Assert.That(prompt, Is.EqualTo("Using English, explain the usage of \"猫\" in the sentence \"白い猫が走る！\", for a language learner."));
     }
 
     [Test]

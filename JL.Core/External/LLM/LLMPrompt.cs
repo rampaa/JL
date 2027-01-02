@@ -5,7 +5,7 @@ namespace JL.Core.External.LLM;
 
 public static partial class LLMPrompt
 {
-    public const string DefaultTemplate = "Explain the usage of {word} in the sentence {sentence}.";
+    public const string DefaultTemplate = "Using English, explain the usage of \"{word}\" in the sentence \"{sentence}\", for a language learner.";
 
     public static string Format(string template, ReadOnlySpan<char> text, int selectionStart, int selectionLength)
     {
