@@ -1,0 +1,23 @@
+<Window x:Class="JL.Windows.GUI.LLMWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
+        x:ClassModifier="internal" Title="LLM chats" Width="720" Height="620" MinWidth="440" MinHeight="340"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource RegionBrush}" Closed="Window_Closed">
+    <Grid Margin="12">
+        <Grid.Resources>
+            <BooleanToVisibilityConverter x:Key="HasChatsVisibility" />
+        </Grid.Resources>
+        <hc:TabControl x:Name="ChatTabs" IsScrollable="True" IsDraggable="False" IsAnimationEnabled="False" CanBeClosedByMiddleButton="False"
+                       Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource HasChatsVisibility}}"
+                       SelectionChanged="ChatTabs_SelectionChanged"
+                       ShowScrollButton="True" ShowOverflowButton="True" ShowCloseButton="False" ShowContextMenu="False"
+                       TabItemWidth="140" TabItemHeight="36" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+            <TextBlock Text="No saved chats" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
+            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource TextBlockDefault}"
+                       Text="Hover over a word or select text in the main window, then right-click and choose LLM/Explain usage." />
+        </StackPanel>
+    </Grid>
+</Window>

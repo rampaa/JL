@@ -788,7 +788,17 @@ public static partial class JapaneseUtils
     internal static string FindSentence(ReadOnlySpan<char> text, int position)
     {
         int startPosition = text[..(position + 1)].LastIndexOfAny(s_sentenceTerminatingCharacters) + 1;
+        return FindSentence(text, startPosition, position);
+    }
 
+    internal static string FindSentenceForSelection(ReadOnlySpan<char> text, int selectionStart, int selectionLength)
+    {
+        int startPosition = text[..selectionStart].LastIndexOfAny(s_sentenceTerminatingCharacters) + 1;
+        return FindSentence(text, startPosition, selectionStart + selectionLength - 1);
+    }
+
+    private static string FindSentence(ReadOnlySpan<char> text, int startPosition, int position)
+    {
         int endPosition = text[position..].IndexOfAny(s_sentenceTerminatingCharacters);
         endPosition = endPosition < 0
             ? text.Length - 1

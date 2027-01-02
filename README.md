@@ -42,6 +42,7 @@ Installing the following free codecs is **highly recommended**:
 * Allows customizing the displayed info per dictionary (not showing PoS info for JMdict, choosing whether to put newlines between definitions etc. through "Manage Dictionaries"->"Edit" button of the dictionary->"Options" section)
 * Can deconjugate verbs (see the [Deconjugation Support](https://github.com/rampaa/JL/blob/master/Docs/Deconjugation%20Support.md) page for the list of supported adjective and verb types)
 * Anki mining (allows different configurations for word/kanji/name mining)
+* Usage explanations and follow-up chats with llama.cpp or another OpenAI-compatible server
 * Support for multiple audio sources (see the [Supported Audio Source Types](https://github.com/rampaa/JL/blob/master/Docs/Supported%20Audio%20Source%20Types.md) page for more details)
 * Allows different opacity level on un/hover
 * Pass-through mode (i.e. mouse clicks will pass through JL)
@@ -63,6 +64,27 @@ Installing the following free codecs is **highly recommended**:
 JL grabs the text from the clipboard by default. It can also be configured to capture it from a WebSocket.
 
 You need another program to copy the text to the clipboard and/or to a WebSocket (e.g. [Textractor](https://github.com/Artikash/Textractor) for visual novels). 
+
+### How do I get an LLM explanation?
+In **Preferences → LLM**, check **Enable LLM integration** and save your changes. Turning it off hides both LLM menu items and keeps your saved chats and settings.
+
+Start [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) with a model loaded. JL defaults to `http://127.0.0.1:9931/v1/chat/completions`, model `local` and no API key. In **Preferences → LLM**, enter the model name if your server routes requests by model. For another [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) provider, set its endpoint or base URL ending in `/v1`, model and API key.
+
+Hover over a word in the main window until its dictionary popup appears, then right-click the word and choose **LLM/Explain usage**. JL uses the first displayed match as it appears in the sentence. To ask about a specific phrase instead, select it and right-click the selection. In the prompt, `{word}` stands for the word or selection and `{sentence}` for its surrounding sentence.
+
+Each explanation opens in a new tab. Sending or retrying a message and receiving a reply move that chat to the far right. JL remembers the tab order when you reopen the window.
+
+Set **Default thinking level** in **Preferences → LLM** for new chats. The **Thinking level** selector in a tab changes that chat’s next request and stays saved with it. **Default** lets the server decide. Other levels use `reasoning_effort` and depend on the model. If the server rejects a level, choose **Default** and press **Retry**.
+
+JL displays text as it arrives from streaming servers and formats the finished answer as Markdown. Expand **Thinking** above the answer to see any thinking text the server shares. **Stop** discards the unfinished reply and leaves the question ready to retry. Press Enter to send a follow-up or Shift+Enter for a new line. Each follow-up sends the tab’s questions and answers to the currently configured server. JL leaves out thinking text and usage statistics.
+
+The chat shows the last request’s speed and context usage when the server reports token counts or timings. **avg** includes the wait for the first token. **Context** counts the input and generated tokens for that request, including any thinking tokens counted by the server. Hover over the figures for a breakdown. JL shows a percentage when it knows the active context size. For a local `/v1/chat/completions` server, JL can also read that size from `/v1/models`.
+
+Use **LLM/Open chats** to resume a chat after restarting JL. Chats, including any thinking text, are saved as plain text in the profile’s local SQLite database until you choose **Delete chat**. JL protects the API key with your Windows account.
+
+### What happens when the LLM context is full?
+JL sends the full conversation without dropping or summarizing older messages. If the server rejects an oversized request, JL keeps the chat and pending question. Start a fresh chat with **LLM/Explain usage**, or increase the server’s context size or choose a model with a larger window and press **Retry**. If the server stops partway through an answer and reports a length limit, JL saves the partial answer and marks it as cut short. A length limit can also mean the model reached its output cap. Some servers manage their own context and may discard earlier text without telling JL.
+
 ### Why can't I look anything up?
 Make sure you didn't disable lookups with the "Toggle lookup" hotkey. Also make sure that you have active dictionaries under Manage Dictionaries window.
 ### Why can't I scroll down the results list?

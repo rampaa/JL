@@ -6,6 +6,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.ObjectPool" Version="11.0.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="System.Net.ServerSentEvents" Version="9.0.9" />
   </ItemGroup>
   
   <!--Transitive dependencies-->

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using HandyControl.Data;
 using JL.Core.Config;
+using JL.Core.External.LLM;
 using JL.Core.Frontend;
 using JL.Core.Network;
 using JL.Core.Network.WebSocket;
@@ -35,6 +38,13 @@ internal sealed class ConfigManager
     private const string BottomRight = nameof(BottomRight);
 
     #region General
+
+    public bool LLMIntegration { get; private set; }
+    public string LLMAddress { get; private set; } = LLMClient.DefaultUrl;
+    public string LLMModel { get; private set; } = LLMClient.DefaultModel;
+    public LLMThinkingLevel LLMDefaultThinkingLevel { get; private set; }
+    public string LLMApiKey { get; private set; } = "";
+    public string LLMExplainPrompt { get; private set; } = LLMPrompt.DefaultTemplate;
 
     public bool InactiveLookupMode { get; set; } // = false;
     public Brush HighlightColor { get; private set; } = Brushes.AliceBlue;
@@ -417,6 +427,28 @@ internal sealed class ConfigManager
     {
     }
 
+    private static string ProtectApiKey(string key)
+    {
+        return key.Length is 0
+            ? ""
+            : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
+    }
+
+    private static string UnprotectApiKey(string value)
+    {
+        try
+        {
+            return value.Length is 0
+                ? ""
+                : Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(value), null, DataProtectionScope.CurrentUser));
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException)
+        {
+            NotificationManager.Notify(NotificationLevel.Warning, "Could not read the saved LLM API key. Enter it again in Preferences.");
+            return "";
+        }
+    }
+
     public static async Task ResetConfigs()
     {
         CoreConfigManager.Instance.CaptureTextFromWebSocket = false;
@@ -446,6 +478,17 @@ internal sealed class ConfigManager
         coreConfigManager.ApplyPreferences(connection, configs);
 
         using SqliteTransaction transaction = connection.BeginTransaction();
+
+        bool upgradingLLMSettings = !configs.ContainsKey(nameof(LLMIntegration)) && configs.ContainsKey(nameof(LLMAddress));
+        LLMAddress = ConfigDBManager.GetValueFromConfig(connection, configs, LLMClient.DefaultUrl, nameof(LLMAddress));
+        LLMModel = ConfigDBManager.GetValueFromConfig(connection, configs, LLMClient.DefaultModel, nameof(LLMModel));
+        LLMDefaultThinkingLevel = ConfigDBManager.GetValueEnumValueFromConfig(connection, configs, LLMThinkingLevel.Default, nameof(LLMDefaultThinkingLevel));
+        LLMApiKey = UnprotectApiKey(ConfigDBManager.GetValueFromConfig(connection, configs, "", nameof(LLMApiKey)));
+        LLMExplainPrompt = ConfigDBManager.GetValueFromConfig(connection, configs, LLMPrompt.DefaultTemplate, nameof(LLMExplainPrompt));
+        bool previouslyUsedLLM = upgradingLLMSettings
+            && (LLMAddress != LLMClient.DefaultUrl || LLMModel != LLMClient.DefaultModel || LLMApiKey.Length > 0
+                || LLMExplainPrompt != LLMPrompt.DefaultTemplate || LLMChatDBUtils.HasChats(connection, ProfileUtils.CurrentProfileId));
+        LLMIntegration = ConfigDBManager.GetValueFromConfig(connection, configs, previouslyUsedLLM, nameof(LLMIntegration));
 
         SkinType theme = ConfigDBManager.GetValueEnumValueFromConfig(connection, configs, Theme, nameof(Theme));
         if (theme != Theme)
@@ -885,6 +928,14 @@ internal sealed class ConfigManager
             ? Visibility.Visible
             : Visibility.Collapsed;
 
+        Visibility llmVisibility = LLMIntegration ? Visibility.Visible : Visibility.Collapsed;
+        MainWindow.Instance.ExplainUsageMenuItem.Visibility = llmVisibility;
+        MainWindow.Instance.OpenLLMChatsMenuItem.Visibility = llmVisibility;
+        if (!LLMIntegration)
+        {
+            LLMWindow.CloseIfOpen();
+        }
+
         MainWindow.Instance.PreferencesMenuItem.SetInputGestureText(ShowPreferencesWindowKeyGesture);
         MainWindow.Instance.ManageDictionariesMenuItem.SetInputGestureText(ShowManageDictionariesWindowKeyGesture);
         MainWindow.Instance.ManageFrequenciesMenuItem.SetInputGestureText(ShowManageFrequenciesWindowKeyGesture);
@@ -1270,6 +1321,14 @@ internal sealed class ConfigManager
         preferenceWindow.BrowserPathTextBox.Text = BrowserPath;
         preferenceWindow.MpvNamedPipePathTextBox.Text = coreConfigManager.MpvNamedPipePath;
         preferenceWindow.AnkiConnectApiKeyTextBox.Text = coreConfigManager.AnkiConnectApiKey;
+        preferenceWindow.LLMIntegrationCheckBox.IsChecked = LLMIntegration;
+        preferenceWindow.LLMAddressTextBox.Text = LLMAddress;
+        preferenceWindow.LLMModelTextBox.Text = LLMModel;
+        preferenceWindow.LLMDefaultThinkingLevelComboBox.ItemsSource = Enum.GetValues<LLMThinkingLevel>();
+        preferenceWindow.LLMDefaultThinkingLevelComboBox.SelectedItem = LLMDefaultThinkingLevel;
+        preferenceWindow.LLMApiKeyBox.Password = LLMApiKey;
+        preferenceWindow.LLMExplainPromptTextBox.Text = LLMExplainPrompt;
+        preferenceWindow.LLMValidationTextBlock.Text = "";
         preferenceWindow.MaxSearchLengthNumericUpDown.Value = MaxSearchLength;
         preferenceWindow.MainWindowLookupDelayNumericUpDown.Value = MainWindowLookupDelay;
         preferenceWindow.PopupLookupDelayNumericUpDown.Value = PopupLookupDelay;
@@ -1608,6 +1667,21 @@ internal sealed class ConfigManager
         ConfigDBManager.UpdateSetting(command, configs, nameof(BrowserPath), preferenceWindow.BrowserPathTextBox.Text);
         ConfigDBManager.UpdateSetting(command, configs, nameof(CoreConfigManager.MpvNamedPipePath), preferenceWindow.MpvNamedPipePathTextBox.Text);
         ConfigDBManager.UpdateSetting(command, configs, nameof(CoreConfigManager.AnkiConnectApiKey), preferenceWindow.AnkiConnectApiKeyTextBox.Text);
+        bool llmIntegration = preferenceWindow.LLMIntegrationCheckBox.IsChecked is true;
+        ConfigDBManager.UpdateSetting(command, configs, nameof(LLMIntegration), llmIntegration.ToString());
+        if (llmIntegration)
+        {
+            ConfigDBManager.UpdateSetting(command, configs, nameof(LLMAddress), preferenceWindow.LLMAddressTextBox.Text.Trim());
+            ConfigDBManager.UpdateSetting(command, configs, nameof(LLMModel), preferenceWindow.LLMModelTextBox.Text.Trim());
+            LLMThinkingLevel thinkingLevel = preferenceWindow.LLMDefaultThinkingLevelComboBox.SelectedItem is LLMThinkingLevel level ? level : LLMThinkingLevel.Default;
+            ConfigDBManager.UpdateSetting(command, configs, nameof(LLMDefaultThinkingLevel), thinkingLevel.ToString());
+            ConfigDBManager.UpdateSetting(command, configs, nameof(LLMExplainPrompt), preferenceWindow.LLMExplainPromptTextBox.Text);
+            string llmApiKey = preferenceWindow.LLMApiKeyBox.Password.Trim();
+            if (llmApiKey != LLMApiKey)
+            {
+                ConfigDBManager.UpdateSetting(command, configs, nameof(LLMApiKey), ProtectApiKey(llmApiKey));
+            }
+        }
 
         ConfigDBManager.UpdateSetting(command, configs, nameof(MaxSearchLength), preferenceWindow.MaxSearchLengthNumericUpDown.Value.ToString(CultureInfo.InvariantCulture));
 

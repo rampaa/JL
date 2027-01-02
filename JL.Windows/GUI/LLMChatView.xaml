@@ -1,0 +1,87 @@
+<UserControl x:Class="JL.Windows.GUI.LLMChatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:JL.Windows.GUI"
+             x:ClassModifier="internal">
+    <Grid Margin="8,12,8,4">
+        <Grid.Resources>
+            <BooleanToVisibilityConverter x:Key="VisibleIfTrue" />
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer x:Name="History" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
+                      ScrollChanged="History_ScrollChanged">
+            <ItemsControl x:Name="Messages" Loaded="Messages_Loaded">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="12" CornerRadius="6" Margin="0,0,8,10">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Message.Role}" Value="user">
+                                            <Setter Property="Background" Value="{DynamicResource RegionBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{DynamicResource PrimaryTextBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="LLM" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Message.Role}" Value="user">
+                                                    <Setter Property="Text" Value="You" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Expander Header="Thinking" IsExpanded="False" Margin="0,0,0,8"
+                                          Visibility="{Binding HasThinking, Converter={StaticResource VisibleIfTrue}}">
+                                    <TextBox Text="{Binding Message.Thinking, Mode=OneWay}" IsReadOnly="True" IsUndoEnabled="False"
+                                             TextWrapping="Wrap" Background="Transparent" BorderThickness="0" Padding="8" FontSize="14"
+                                             VerticalScrollBarVisibility="Disabled" Foreground="{DynamicResource PrimaryTextBrush}" Opacity="0.8" />
+                                </Expander>
+                                <TextBlock Text="{Binding Message.Content}" TextWrapping="Wrap" FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}"
+                                           Visibility="{Binding HasPreview, Converter={StaticResource VisibleIfTrue}}" />
+                                <RichTextBox local:LLMMarkdown.Message="{Binding Completed}" Hyperlink.RequestNavigate="Message_RequestNavigate"
+                                             Visibility="{Binding IsComplete, Converter={StaticResource VisibleIfTrue}}"
+                                             IsReadOnly="True" IsDocumentEnabled="True" IsUndoEnabled="False" VerticalScrollBarVisibility="Disabled"
+                                             FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}" Background="Transparent"
+                                             BorderThickness="0" Padding="0" />
+                                <TextBlock Text="Reply cut short by the model’s output or context limit." TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Foreground="{DynamicResource WarningBrush}"
+                                           Visibility="{Binding Message.Truncated, Converter={StaticResource VisibleIfTrue}}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBlock x:Name="Status" Grid.Row="1" Style="{StaticResource TextBlockDefault}" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <DockPanel Grid.Row="2" Margin="0,8">
+            <TextBlock Text="Thinking level" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="ThinkingLevel" Width="105" AutomationProperties.Name="Thinking level for this chat"
+                      ToolTip="Applies to the next request in this chat. Default lets the server decide." />
+            <TextBlock x:Name="Usage" TextWrapping="Wrap" TextAlignment="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                       Style="{StaticResource TextBlockDefault}" />
+        </DockPanel>
+        <hc:TextBox x:Name="Reply" Grid.Row="3" MinHeight="60" MaxHeight="140" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                 hc:InfoElement.Placeholder="Ask a follow-up question"
+                 FontSize="15" TextWrapping="Wrap" VerticalContentAlignment="Top" PreviewKeyDown="Reply_PreviewKeyDown"
+                 TextChanged="Reply_TextChanged" AutomationProperties.Name="Follow-up message" />
+        <DockPanel Grid.Row="4" Margin="0,10,0,0">
+            <Button x:Name="DeleteButton" Content="Delete chat" DockPanel.Dock="Left" Padding="12,4" />
+            <Button x:Name="ActionButton" Click="ActionButton_Click" DockPanel.Dock="Right" MinWidth="80" Padding="12,4" />
+            <TextBlock Text="Enter to send · Shift+Enter for a new line" VerticalAlignment="Center" HorizontalAlignment="Right"
+                       Margin="12,0" TextWrapping="Wrap" Style="{StaticResource TextBlockDefault}" />
+        </DockPanel>
+    </Grid>
+</UserControl>

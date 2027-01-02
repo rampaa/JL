@@ -76,6 +76,16 @@
                             Header="Search (Anki)"
                             Click="SearchWithAnkiConnect" />
                         <MenuItem
+                            Name="ExplainUsageMenuItem"
+                            Header="LLM/Explain usage"
+                            Visibility="Collapsed"
+                            Click="ExplainUsage" />
+                        <MenuItem
+                            Name="OpenLLMChatsMenuItem"
+                            Header="LLM/Open chats"
+                            Visibility="Collapsed"
+                            Click="OpenLLMChats" />
+                        <MenuItem
                             Name="StatsMenuItem"
                             Header="Stats"
                             Click="ShowStats" />

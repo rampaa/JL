@@ -1940,6 +1940,61 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem x:Name="LLMTabItem" Header="LLM">
+                <ScrollViewer PanningMode="Both" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <DockPanel Margin="8,0,8,8" Height="35">
+                            <TextBlock Text="Enable LLM integration" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" />
+                            <CheckBox x:Name="LLMIntegrationCheckBox" HorizontalAlignment="Right" AutomationProperties.Name="Enable LLM integration" />
+                        </DockPanel>
+                        <GroupBox Header="OpenAI-compatible server" Padding="12" IsEnabled="{Binding ElementName=LLMIntegrationCheckBox, Path=IsChecked}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Server URL" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" Margin="0,0,20,0" />
+                                <TextBox x:Name="LLMAddressTextBox" Grid.Column="1" AutomationProperties.Name="LLM server URL" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,4,0,12" Style="{StaticResource TextBlockDefault}"
+                                           Text="Enter a Chat Completions URL or a base URL ending in /v1. The default connects to llama.cpp on this computer." />
+                                <TextBlock Grid.Row="2" Text="Model" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" />
+                                <TextBox x:Name="LLMModelTextBox" Grid.Row="2" Grid.Column="1" AutomationProperties.Name="LLM model" />
+                                <TextBlock Grid.Row="3" Text="API key (optional)" Margin="0,10,20,0" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" />
+                                <PasswordBox x:Name="LLMApiKeyBox" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" AutomationProperties.Name="LLM API key" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource TextBlockDefault}"
+                                           Text="JL protects the key with your Windows account. Use HTTPS for remote servers." />
+                                <TextBlock Grid.Row="5" Text="Default thinking level" Margin="0,10,20,0" Style="{StaticResource TextBlockDefault}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="LLMDefaultThinkingLevelComboBox" Grid.Row="5" Grid.Column="1" Margin="0,10,0,0"
+                                          AutomationProperties.Name="Default thinking level" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource TextBlockDefault}"
+                                           Text="Applies to new chats. Default lets the server decide. Available levels depend on the model." />
+                            </Grid>
+                        </GroupBox>
+                        <GroupBox Header="Explain usage" Padding="12" Margin="0,12,0,0" IsEnabled="{Binding ElementName=LLMIntegrationCheckBox, Path=IsChecked}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TextBlockDefault}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Text="Use {word} for the selection or hovered word and {sentence} for the sentence containing it." />
+                                <TextBox x:Name="LLMExplainPromptTextBox" AutomationProperties.Name="Explain usage prompt" AcceptsReturn="True"
+                                         VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" Height="130" TextWrapping="Wrap" />
+                                <Button Content="Restore default prompt" HorizontalAlignment="Right" Margin="0,8,0,0" Click="RestoreLLMPrompt_Click" />
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock Style="{StaticResource TextBlockDefault}" TextWrapping="Wrap" Margin="4,12,4,0"
+                                   Text="JL saves chats locally for this profile. Each reply sends the conversation in that tab to the configured server." />
+                        <TextBlock x:Name="LLMValidationTextBlock" TextWrapping="Wrap" Margin="4,10,4,0" Foreground="{DynamicResource DangerBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem Header="Hotkeys">
                 <ScrollViewer PanningMode="Both">
                     <StackPanel Name="HotKeysStackPanel">

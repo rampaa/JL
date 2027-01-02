@@ -100,6 +100,8 @@ public static class ConfigDBManager
                 PRIMARY KEY ({ProfileId}, {Term}),
                 FOREIGN KEY ({ProfileId}) REFERENCES {Profile} ({Id}) ON DELETE CASCADE
             ) STRICT;
+
+            {LLMChatDBUtils.CreateTableQuery}
             """;
         _ = command.ExecuteNonQuery();
 
@@ -123,6 +125,9 @@ public static class ConfigDBManager
                 StatsUtils.LifetimeStats = StatsDBUtils.GetStatsFromDB(connection, ProfileUtils.DefaultProfileId);
             }
         }
+
+        LLMChatDBUtils.EnsureChatColumns(connection);
+        MigrateLLMPromptPlaceholders(connection);
 
         if (!ProfileDBUtils.ProfileExists(connection))
         {
@@ -166,6 +171,27 @@ public static class ConfigDBManager
                 InsertSetting(connection, ChangedDefaultValueOfTsukikageOnceV4SettingName, bool.TrueString, ProfileUtils.GlobalProfileId);
             }
         }
+    }
+
+    internal static void MigrateLLMPromptPlaceholders(SqliteConnection connection)
+    {
+        const string migration = "MigratedLLMPromptPlaceholders";
+        if (GetValueFromConfigWithoutUpsert(connection, false, migration, ProfileUtils.GlobalProfileId))
+        {
+            return;
+        }
+
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            """
+            UPDATE setting
+            SET value = replace(replace(value, '{x}', '{word}'), '{y}', '{sentence}')
+            WHERE name = 'LLMExplainPrompt';
+            """;
+        _ = command.ExecuteNonQuery();
+        InsertSetting(connection, migration, bool.TrueString, ProfileUtils.GlobalProfileId);
+        transaction.Commit();
     }
 
     private static void InsertMpvProfile(SqliteConnection connection)

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,6 +11,7 @@ using JL.Core.Config;
 using JL.Core.Dicts;
 using JL.Core.Dicts.Interfaces;
 using JL.Core.External.AnkiConnect;
+using JL.Core.External.LLM;
 using JL.Core.Frontend;
 using JL.Core.Mining;
 using JL.Core.Network;
@@ -206,8 +208,67 @@ internal sealed partial class PreferencesWindow
     // ReSharper disable once AsyncVoidMethod
     private async void SaveButton_Click(object sender, RoutedEventArgs e)
     {
-        await ConfigManager.Instance.SavePreferences(this).ConfigureAwait(true);
+        if (LLMIntegrationCheckBox.IsChecked is true && !ValidateLLMSettings())
+        {
+            return;
+        }
+
+        try
+        {
+            await ConfigManager.Instance.SavePreferences(this).ConfigureAwait(true);
+        }
+        catch (CryptographicException)
+        {
+            ShowLLMError(LLMApiKeyBox, "Windows could not protect the API key. Preferences were not saved.");
+            return;
+        }
+
         Close();
+    }
+
+    private bool ValidateLLMSettings()
+    {
+        if (!LLMClient.TryGetEndpoint(LLMAddressTextBox.Text.Trim(), out Uri? endpoint))
+        {
+            ShowLLMError(LLMAddressTextBox, "Enter an HTTP or HTTPS server URL without embedded credentials or a fragment.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(LLMModelTextBox.Text))
+        {
+            ShowLLMError(LLMModelTextBox, "Enter a model name. Use local for a single-model llama.cpp server.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(LLMExplainPromptTextBox.Text))
+        {
+            ShowLLMError(LLMExplainPromptTextBox, "Enter a prompt for Explain usage.");
+            return false;
+        }
+
+        ConfigManager config = ConfigManager.Instance;
+        if (config.LLMApiKey.Length > 0 && LLMApiKeyBox.Password.Trim() == config.LLMApiKey
+            && LLMClient.TryGetEndpoint(config.LLMAddress, out Uri? previous)
+            && previous.GetLeftPart(UriPartial.Authority) != endpoint.GetLeftPart(UriPartial.Authority)
+            && !WindowsUtils.ShowYesNoDialog($"Use your saved API key with {endpoint.GetLeftPart(UriPartial.Authority)}?", "Change LLM server", this))
+        {
+            ShowLLMError(LLMApiKeyBox, "Clear or replace the API key before saving the new server.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ShowLLMError(Control field, string message)
+    {
+        LLMTabItem.IsSelected = true;
+        LLMValidationTextBlock.Text = message;
+        _ = field.Focus();
+    }
+
+    private void RestoreLLMPrompt_Click(object sender, RoutedEventArgs e)
+    {
+        LLMExplainPromptTextBox.Text = LLMPrompt.DefaultTemplate;
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)
@@ -968,6 +1029,7 @@ internal sealed partial class PreferencesWindow
             BacklogUtils.ClearBacklog();
 
             int selectedProfileId = ProfileDBUtils.GetProfileId(connection, selectedProfileName);
+            LLMWindow.CloseIfOpen();
             Stats selectedProfileStats = StatsDBUtils.GetStatsFromDB(connection, selectedProfileId);
             lock (StatsUtils.StatsLock)
             {

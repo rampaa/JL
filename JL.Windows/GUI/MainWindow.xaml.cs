@@ -15,6 +15,7 @@ using JL.Core.Audio;
 using JL.Core.Config;
 using JL.Core.Dicts;
 using JL.Core.External;
+using JL.Core.External.LLM;
 using JL.Core.Freqs;
 using JL.Core.Japanese;
 using JL.Core.Lookup;
@@ -53,6 +54,7 @@ internal sealed partial class MainWindow : IDisposable
     private static DpiScale? s_previousDpi;
 
     private bool _contextMenuIsClosed = true;
+    private (string Term, string Prompt)? _usageExplanation;
     private bool _passThroughMode; // = false;
     private Point _swipeStartPoint;
     private readonly InputMethod? _input = InputMethod.Current;
@@ -913,6 +915,7 @@ internal sealed partial class MainWindow : IDisposable
 
     private async Task CleanUp()
     {
+        LLMWindow.CloseIfOpen();
         SystemEvents.DisplaySettingsChanged -= DisplaySettingsChanged;
         WinApi.UnsubscribeFromWndProc(this);
 
@@ -1606,6 +1609,39 @@ internal sealed partial class MainWindow : IDisposable
         SearchWithBrowser();
     }
 
+    private async void ExplainUsage(object sender, RoutedEventArgs e)
+    {
+        if (ConfigManager.Instance.LLMIntegration && _usageExplanation is { } explanation)
+        {
+            await LLMWindow.Open().StartChat(explanation.Term, explanation.Prompt).ConfigureAwait(true);
+        }
+    }
+
+    private void PrepareUsageExplanation(int charIndex, bool useSelection)
+    {
+        (int Start, int Length)? target = useSelection
+            ? (MainTextBox.SelectionStart, MainTextBox.SelectionLength)
+            : FirstPopupWindow.GetFirstMatchAt(MainTextBox, charIndex);
+
+        ExplainUsageMenuItem.IsEnabled = target.HasValue;
+        _usageExplanation = null;
+        if (target is { } range)
+        {
+            string text = MainTextBox.Text;
+            string term = text.AsSpan(range.Start, range.Length).Trim().ToString();
+            string prompt = LLMPrompt.Format(ConfigManager.Instance.LLMExplainPrompt, text, range.Start, range.Length);
+            _usageExplanation = (term, prompt);
+        }
+    }
+
+    private void OpenLLMChats(object sender, RoutedEventArgs e)
+    {
+        if (ConfigManager.Instance.LLMIntegration)
+        {
+            _ = LLMWindow.Open();
+        }
+    }
+
     public Task SearchWithAnkiConnect()
     {
         return WindowsUtils.SearchWithAnkiConnect(GetTextForSearch());
@@ -2113,6 +2149,12 @@ internal sealed partial class MainWindow : IDisposable
 
         int charIndex = MainTextBox.GetCharacterIndexFromPoint(Mouse.GetPosition(MainTextBox), false);
         ContextMenuIsOpening = charIndex >= MainTextBox.SelectionStart && charIndex <= MainTextBox.SelectionStart + MainTextBox.SelectionLength;
+
+        // Capture the match before hiding the popup or receiving new text from the clipboard.
+        if (ConfigManager.Instance.LLMIntegration)
+        {
+            PrepareUsageExplanation(charIndex, textSelected && ContextMenuIsOpening);
+        }
 
         if (FirstPopupWindow.Opacity is not 0)
         {

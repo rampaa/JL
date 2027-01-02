@@ -45,6 +45,7 @@ internal sealed partial class PopupWindow : IDisposable
     private int _firstVisibleListViewItemIndex; // 0
 
     public int CurrentSourceTextCharPosition { get; private set; }
+    private int _lookupStartPosition; // Text box offset, before narrowing the source to a backlog entry.
     private int _lastCharPosition = -1;
 
     private string _currentSourceText = "";
@@ -337,10 +338,27 @@ internal sealed partial class PopupWindow : IDisposable
         return text;
     }
 
+    public (int Start, int Length)? GetFirstMatchAt(TextBox textBox, int charIndex)
+    {
+        if (Opacity is 0 || PreviousTextBox != textBox || PopupListView.Items.Count is 0
+            || charIndex < _lookupStartPosition || charIndex >= textBox.Text.Length)
+        {
+            return null;
+        }
+
+        // Use the displayed list so dictionary filters and inflected spellings are respected.
+        string match = ((LookupDisplayResult)PopupListView.Items[0]).LookupResult.MatchedText;
+        return charIndex - _lookupStartPosition < match.Length
+            && textBox.Text.AsSpan(_lookupStartPosition).StartsWith(match, StringComparison.Ordinal)
+            ? (_lookupStartPosition, match.Length)
+            : null;
+    }
+
     public async Task LookupOnCharPosition(TextBox textBox, int charPosition, bool enableMiningMode, bool mayNeedCoordinateConversion, bool verticalText)
     {
         string textBoxText = textBox.Text;
         charPosition = JapaneseUtils.GetLookupStartPosition(textBoxText, charPosition);
+        _lookupStartPosition = charPosition;
 
         ConfigManager configManager = ConfigManager.Instance;
         if (configManager is { AlwaysShowBacklog: true, MaxBacklogCapacity: not 0 }
@@ -564,6 +582,7 @@ internal sealed partial class PopupWindow : IDisposable
 
     public Task LookupOnSelect(TextBox textBox)
     {
+        _lookupStartPosition = textBox.SelectionStart;
         ConfigManager configManager = ConfigManager.Instance;
         if (configManager is { AlwaysShowBacklog: true, MaxBacklogCapacity: not 0 }
             || (!configManager.SteppedBacklogWithMouseWheel && textBox.Foreground == configManager.MainWindowBacklogTextColor))
